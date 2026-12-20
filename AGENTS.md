@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (Kodyx)
+
+- Stack: TanStack Start (not Next.js, which this platform cannot host), TypeScript strict, Tailwind v4, Framer Motion, Lucide, Zustand.
+- Folders: `src/features/<feature>/` holds page sections, `src/components/` shared UI (`effects/`, `layout/`), `src/lib/` logic and Zustand stores (`lib/stores/`), `src/content/` data and copy. Why: route files stay thin.
+- All user-facing copy lives in `src/content/locales/` and is read with `useT()` / `getDictionary()`; `en.ts` must satisfy the `Dictionary` type from `ru.ts`. Why: Russian now, English later without touching components.
+- Motion goes through Framer Motion under the root `MotionConfig reducedMotion="user"`; pointer effects (tilt, magnetic) also check `useReducedMotion()`. Why: prefers-reduced-motion must be honoured.
+- Theme is a `dark` class on `<html>` (dark by default), set before paint by `themeInitScript`. Why: no flash of the wrong theme with SSR.
