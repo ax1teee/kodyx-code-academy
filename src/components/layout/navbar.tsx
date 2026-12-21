@@ -14,7 +14,8 @@ const sections = ["languages", "directions", "how", "reviews"] as const;
 
 export function Navbar() {
   const t = useT();
-  const user = useAuthStore((state) => state.user);
+  const userId = useAuthStore((state) => state.userId);
+  const profile = useAuthStore((state) => state.profile);
   const [open, setOpen] = useState(false);
 
   return (
@@ -49,12 +50,12 @@ export function Navbar() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            {user ? (
+            {userId ? (
               <span
                 aria-label={t.nav.profile}
                 className="grid size-9 place-items-center rounded-full border bg-glass text-sm font-medium"
               >
-                {user.name.slice(0, 1).toUpperCase()}
+                {(profile?.display_name ?? "У").slice(0, 1).toUpperCase()}
               </span>
             ) : (
               <Magnetic strength={0.25}>

@@ -104,3 +104,10 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     await migrateToCloud(get().progress);
   },
 }));
+
+/** Selectors reading the map directly keep components reactive to updates. */
+export const isLessonDone = (state: ProgressState, courseId: string, slug: string): boolean =>
+  (state.progress[courseId] ?? []).includes(slug);
+
+export const doneLessons = (state: ProgressState, courseId: string): string[] =>
+  state.progress[courseId] ?? [];

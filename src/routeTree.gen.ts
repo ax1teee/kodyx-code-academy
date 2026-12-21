@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CatalogCourseIdRouteImport } from './routes/catalog.$courseId'
+import { Route as PracticeTaskIdRouteImport } from './routes/practice.$taskId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const CatalogCourseIdRoute = CatalogCourseIdRouteImport.update({
   path: '/$courseId',
   getParentRoute: () => CatalogRoute,
 } as any)
+const PracticeTaskIdRoute = PracticeTaskIdRouteImport.update({
+  id: '/practice/$taskId',
+  path: '/practice/$taskId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRouteWithChildren
   '/login': typeof LoginRoute
   '/catalog/$courseId': typeof CatalogCourseIdRoute
+  '/practice/$taskId': typeof PracticeTaskIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRouteWithChildren
   '/login': typeof LoginRoute
   '/catalog/$courseId': typeof CatalogCourseIdRoute
+  '/practice/$taskId': typeof PracticeTaskIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,19 +61,28 @@ export interface FileRoutesById {
   '/catalog': typeof CatalogRouteWithChildren
   '/login': typeof LoginRoute
   '/catalog/$courseId': typeof CatalogCourseIdRoute
+  '/practice/$taskId': typeof PracticeTaskIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog' | '/login' | '/catalog/$courseId'
+  fullPaths:
+    '/' | '/catalog' | '/login' | '/catalog/$courseId' | '/practice/$taskId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalog' | '/login' | '/catalog/$courseId'
-  id: '__root__' | '/' | '/catalog' | '/login' | '/catalog/$courseId'
+  to: '/' | '/catalog' | '/login' | '/catalog/$courseId' | '/practice/$taskId'
+  id:
+    | '__root__'
+    | '/'
+    | '/catalog'
+    | '/login'
+    | '/catalog/$courseId'
+    | '/practice/$taskId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PracticeTaskIdRoute: typeof PracticeTaskIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -98,6 +115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogCourseIdRouteImport
       parentRoute: typeof CatalogRoute
     }
+    '/practice/$taskId': {
+      id: '/practice/$taskId'
+      path: '/practice/$taskId'
+      fullPath: '/practice/$taskId'
+      preLoaderRoute: typeof PracticeTaskIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -116,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRouteWithChildren,
   LoginRoute: LoginRoute,
+  PracticeTaskIdRoute: PracticeTaskIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

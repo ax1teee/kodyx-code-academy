@@ -21,7 +21,7 @@ import { courseById, totalLessons, type CourseLesson } from "@/content/courses";
 import { lessonBody } from "@/content/lessons";
 import { trackById } from "@/content/tracks";
 import { format, formatNumber, getDictionary, useT } from "@/lib/i18n";
-import { doneLessons, isLessonDone, useProgressStore } from "@/lib/stores/progress";
+import { doneLessons as doneSelector, isLessonDone, useProgressStore } from "@/lib/stores/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/catalog/$courseId")({
@@ -152,7 +152,7 @@ function CoursePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const toggleLesson = progressState.toggleLesson;
-  const done = course ? doneLessons(progressState, course.id) : [];
+  const done = course ? doneSelector(progressState, course.id) : [];
 
   if (!course || !language) {
     return (
