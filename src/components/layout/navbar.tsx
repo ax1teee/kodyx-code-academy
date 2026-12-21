@@ -26,6 +26,14 @@ export function Navbar() {
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">
+            <li>
+              <Link
+                to="/catalog"
+                className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t.nav.catalog}
+              </Link>
+            </li>
             {sections.map((section) => (
               <li key={section}>
                 <Link
@@ -88,6 +96,15 @@ export function Navbar() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/catalog"
+                  onClick={() => setOpen(false)}
+                  className="block px-5 py-3 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  {t.nav.catalog}
+                </Link>
+              </li>
             </motion.ul>
           )}
         </AnimatePresence>
