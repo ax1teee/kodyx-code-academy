@@ -18,6 +18,8 @@ export interface SolutionRecord {
   result: RunResult;
   score: ScoreBreakdown;
   hintsUsed: number;
+  /** XP credited by the server for this submission (0 for guests and repeat attempts). */
+  xpAwarded: number;
 }
 
 interface SolutionsState {
@@ -44,38 +46,40 @@ export function scoreSolution(
   return { total, correctness, speed: Math.round(speed), brevity: Math.round(brevity), hintsPenalty };
 }
 
-function xpFor(task: PracticeTask, score: number, hintsUsed: number): number {
-  if (score < 60) return 0;
-  const base = task.xp;
-  const bonus = score >= 90 ? Math.round(base * 0.5) : 0;
-  const penalty = hintsUsed * Math.round(base * 0.1);
-  return Math.max(1, base + bonus - penalty);
+interface SubmitResponse {
+  solution_id: string;
+  score: ScoreBreakdown;
+  xp_awarded: number;
+  best_score: number;
+  first_pass: boolean;
 }
 
-export const useSolutionsStore = create<SolutionsState>((set, get) => ({
+export const useSolutionsStore = create<SolutionsState>((set) => ({
   best: {},
 
   submit: async (task, code, hintsUsed) => {
     const result = runTests(task, code);
-    const score = scoreSolution(result, code, task.reference, hintsUsed);
-    const record: SolutionRecord = { code, result, score, hintsUsed };
+    let score = scoreSolution(result, code, task.reference, hintsUsed);
+    let xpAwarded = 0;
 
     const userId = useAuthStore.getState().userId;
     if (result.passed && userId) {
-      const xp = xpFor(task, score.total, hintsUsed);
-      await supabase.from("solutions").insert({
-        task_id: task.id,
-        language: task.language,
-        code,
-        score: score.total,
-        passed: result.passed,
-        hints_used: hintsUsed,
-        execution_ms: result.executionMs,
+      // Score and XP are computed and credited by the database; the local score is only a guest preview.
+      const { data, error } = await supabase.rpc("submit_solution", {
+        p_task_id: task.id,
+        p_code: code,
+        p_passed: true,
+        p_hints_used: hintsUsed,
+        p_execution_ms: Math.round(result.executionMs),
       });
-      await supabase.rpc("add_xp", { amount: xp });
-      await supabase.rpc("add_activity", { p_xp: xp });
+      if (error) throw new Error(error.message === "rate_limited" ? "Слишком много отправок, подождите минуту." : "Не удалось сохранить решение.");
+      const response = data as SubmitResponse;
+      score = response.score;
+      xpAwarded = response.xp_awarded;
       await useAuthStore.getState().refreshProfile();
     }
+
+    const record: SolutionRecord = { code, result, score, hintsUsed, xpAwarded };
 
     set((state) => {
       const current = state.best[task.id];

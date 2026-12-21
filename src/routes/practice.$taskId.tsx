@@ -215,6 +215,7 @@ function PracticePage() {
   const [visibleHints, setVisibleHints] = useState(0);
   const [outcome, setOutcome] = useState<{ score: ScoreBreakdown; code: string; elegant: boolean } | null>(null);
   const [running, setRunning] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const [retake, setRetake] = useState(0);
   const solved = useSolutionsStore((state) => (task ? state.best[task.id] !== undefined : false));
@@ -239,8 +240,16 @@ function PracticePage() {
 
   async function handleSubmit() {
     setRunning(true);
-    const record = await submit(task!, code, hintsUsed);
-    setRunning(false);
+    setSubmitError(null);
+    let record;
+    try {
+      record = await submit(task!, code, hintsUsed);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Не удалось сохранить решение.");
+      return;
+    } finally {
+      setRunning(false);
+    }
     if (record.result.passed) {
       setOutcome({
         score: record.score,
@@ -305,8 +314,13 @@ function PracticePage() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" onClick={handleSubmit} disabled={running} className="btn btn-primary btn-sm">
                 <Play className="size-4" />
-                {running ? "Проверяем…" : "Проверить решение"}
-              </button>
+                  {running ? "Проверяем…" : "Проверить решение"}
+                </button>
+                {submitError && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {submitError}
+                  </p>
+                )}
               {outcome && (
                 <button
                   type="button"

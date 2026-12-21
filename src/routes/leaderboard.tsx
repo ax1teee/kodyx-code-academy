@@ -33,8 +33,6 @@ interface Row {
   xp: number;
 }
 
-const WEEK_CUTOFF = () => new Date(Date.now() - 7 * 86400000).toISOString();
-
 function LeaderboardPage() {
   const [scope, setScope] = useState<Scope>("all");
   const [rows, setRows] = useState<Row[]>([]);
@@ -47,52 +45,17 @@ function LeaderboardPage() {
 
   useEffect(() => {
     setLoading(true);
+    let cancelled = false;
     (async () => {
-      let query = supabase
-        .from("solutions")
-        .select("user_id, score, execution_ms, language, created_at, profiles(display_name, xp)");
-      if (scope === "week") query = query.gte("created_at", WEEK_CUTOFF());
-      if (scope !== "all" && scope !== "week") query = query.eq("language", scope);
-
-      const { data, error } = await query.limit(500);
-      if (error) {
-        setRows([]);
-        setLoading(false);
-        return;
-      }
-      type Raw = {
-        user_id: string;
-        profiles: { display_name: string; xp: number } | { display_name: string; xp: number }[] | null;
-      };
-      const byUser = new Map<string, string>();
-      let globalRows: { userId: string; name: string; xp: number }[] = [];
-      if (scope === "all") {
-        const { data: profileRows } = await supabase
-          .from("profiles")
-          .select("id, display_name, xp")
-          .order("xp", { ascending: false })
-          .limit(25);
-        globalRows = (profileRows ?? []).map((p) => ({ userId: p.id, name: p.display_name, xp: p.xp }));
-      } else {
-        // XP per user = sum of best score per task, weighted by language difficulty
-        const xpByUser = new Map<string, number>();
-        for (const row of (data ?? []) as unknown as { user_id: string; score: number }[]) {
-          xpByUser.set(row.user_id, (xpByUser.get(row.user_id) ?? 0) + row.score);
-        }
-        for (const row of (data ?? []) as unknown as Raw[]) {
-          if (!byUser.has(row.user_id)) {
-            const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-            byUser.set(row.user_id, prof?.display_name ?? "Ученик");
-          }
-        }
-        globalRows = [...xpByUser.entries()]
-          .map(([userId, xp]) => ({ userId, name: byUser.get(userId) ?? "Ученик", xp }))
-          .sort((a, b) => b.xp - a.xp)
-          .slice(0, 25);
-      }
-      setRows(globalRows);
+      const { data, error } = await supabase.rpc("leaderboard", { p_scope: scope, p_limit: 25 });
+      if (cancelled) return;
+      const raw = (error ? [] : (data ?? [])) as { user_id: string; display_name: string; xp: number }[];
+      setRows(raw.map((r) => ({ userId: r.user_id, name: r.display_name, xp: Number(r.xp) })));
       setLoading(false);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [scope]);
 
   const tabs: { id: Scope; label: string }[] = useMemo(

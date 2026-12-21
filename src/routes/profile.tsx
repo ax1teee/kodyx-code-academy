@@ -147,10 +147,10 @@ function ProfilePage() {
     }
     (async () => {
       const [activityRes, skillsRes, solvedRes, elegantRes] = await Promise.all([
-        supabase.from("activity_days").select("day, xp"),
-        supabase.from("solutions").select("language, task_id").eq("passed", true),
-        supabase.from("solutions").select("task_id", { count: "exact" }).eq("passed", true),
-        supabase.from("solutions").select("task_id", { count: "exact" }).eq("passed", true).gte("score", 90),
+        supabase.from("activity_days").select("day, xp").eq("user_id", userId),
+        supabase.from("solutions").select("language, task_id").eq("user_id", userId).eq("passed", true),
+        supabase.from("solutions").select("task_id").eq("user_id", userId).eq("passed", true),
+        supabase.from("solutions").select("task_id").eq("user_id", userId).eq("passed", true).gte("score", 90),
       ]);
       const map = new Map<string, number>();
       for (const row of (activityRes.data ?? []) as ActivityRow[]) map.set(row.day, row.xp);
@@ -161,8 +161,9 @@ function ProfilePage() {
         (perLang.get(row.language) ?? perLang.set(row.language, new Set()).get(row.language)!).add(row.task_id);
       }
       setSkills([...perLang.entries()].map(([language, tasks]) => ({ language, count: tasks.size })));
-      setSolvedCount(solvedRes.count ?? 0);
-      setElegantCount(elegantRes.count ?? 0);
+      const uniqueTasks = (rows: { task_id: string }[] | null) => new Set((rows ?? []).map((r) => r.task_id)).size;
+      setSolvedCount(uniqueTasks(solvedRes.data));
+      setElegantCount(uniqueTasks(elegantRes.data));
       setLoading(false);
     })();
   }, [userId]);
