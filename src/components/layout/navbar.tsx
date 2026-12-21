@@ -50,13 +50,20 @@ export function Navbar() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+            <Link
+              to="/leaderboard"
+              className="hidden rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
+              Лидерборд
+            </Link>
             {userId ? (
-              <span
+              <Link
+                to="/profile"
                 aria-label={t.nav.profile}
                 className="grid size-9 place-items-center rounded-full border bg-glass text-sm font-medium"
               >
                 {(profile?.display_name ?? "У").slice(0, 1).toUpperCase()}
-              </span>
+              </Link>
             ) : (
               <Magnetic strength={0.25}>
                 <Link to="/login" className="btn btn-sm btn-primary">

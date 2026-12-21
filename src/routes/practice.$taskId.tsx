@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from "react";
 
 import { GlowCard } from "@/components/effects/glow-card";
+import { SolutionsFeed } from "@/components/practice/solutions-feed";
 import { Markdown } from "@/components/content/markdown";
 import { catalogLanguageById } from "@/content/catalog-languages";
 import { practiceTasks, type PracticeTask } from "@/content/practice-tasks";
@@ -216,6 +217,7 @@ function PracticePage() {
   const [running, setRunning] = useState(false);
   const [liked, setLiked] = useState(false);
   const [retake, setRetake] = useState(0);
+  const solved = useSolutionsStore((state) => (task ? state.best[task.id] !== undefined : false));
 
   const showHints = useMemo(() => task?.hints.slice(0, visibleHints) ?? [], [task, visibleHints]);
 
@@ -372,6 +374,16 @@ function PracticePage() {
               <SplitSolution userCode={outcome.code} task={task} />
             </motion.div>
           )}
+
+          <section>
+            <h2 className="text-xl font-semibold tracking-tight">Лента решений</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Решения других учеников по этой задаче. Лайк можно поставить после того, как решите её сами.
+            </p>
+            <div className="mt-4">
+              <SolutionsFeed taskId={task.id} viewerSolved={solved} />
+            </div>
+          </section>
         </div>
       </div>
 
