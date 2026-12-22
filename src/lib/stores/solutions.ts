@@ -18,7 +18,6 @@ export interface SolutionRecord {
   result: RunResult;
   score: ScoreBreakdown;
   hintsUsed: number;
-  /** XP credited by the server for this submission (0 for guests and repeat attempts). */
   xpAwarded: number;
 }
 
@@ -28,8 +27,7 @@ interface SolutionsState {
   submit: (task: PracticeTask, code: string, hintsUsed: number) => Promise<SolutionRecord>;
 }
 
-const REFERENCE_LINES = 3; // rough baseline of the reference solution length
-
+/** Local mirror of the server formula, used to show guests a score. */
 export function scoreSolution(
   result: RunResult,
   code: string,
@@ -39,19 +37,11 @@ export function scoreSolution(
   const correctness = result.passed ? 60 : 0;
   const speed = result.passed ? Math.max(0, 15 - Math.min(15, result.executionMs / 40)) : 0;
   const codeLines = code.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#")).length;
-  const refLines = reference.split("\n").filter((l) => l.trim()).length || REFERENCE_LINES;
+  const refLines = reference.split("\n").filter((l) => l.trim()).length || 3;
   const brevity = result.passed ? Math.max(0, 15 - Math.max(0, codeLines - refLines) * 2) : 0;
   const hintsPenalty = hintsUsed * 3;
   const total = Math.round(Math.max(0, Math.min(100, correctness + speed + brevity - hintsPenalty)));
   return { total, correctness, speed: Math.round(speed), brevity: Math.round(brevity), hintsPenalty };
-}
-
-interface SubmitResponse {
-  solution_id: string;
-  score: ScoreBreakdown;
-  xp_awarded: number;
-  best_score: number;
-  first_pass: boolean;
 }
 
 export const useSolutionsStore = create<SolutionsState>((set) => ({
@@ -59,32 +49,42 @@ export const useSolutionsStore = create<SolutionsState>((set) => ({
 
   submit: async (task, code, hintsUsed) => {
     const result = runTests(task, code);
-    let score = scoreSolution(result, code, task.reference, hintsUsed);
+    const localScore = scoreSolution(result, code, task.reference, hintsUsed);
+    const userId = useAuthStore.getState().userId;
+
+    let score = localScore;
     let xpAwarded = 0;
 
-    const userId = useAuthStore.getState().userId;
     if (result.passed && userId) {
-      // Score and XP are computed and credited by the database; the local score is only a guest preview.
+      // Server is the source of truth: computes the score, grants XP, logs activity.
       const { data, error } = await supabase.rpc("submit_solution", {
         p_task_id: task.id,
         p_code: code,
         p_passed: true,
         p_hints_used: hintsUsed,
-        p_execution_ms: Math.round(result.executionMs),
+        p_execution_ms: result.executionMs,
       });
-      if (error) throw new Error(error.message === "rate_limited" ? "Слишком много отправок, подождите минуту." : "Не удалось сохранить решение.");
-      const response = data as SubmitResponse;
-      score = response.score;
-      xpAwarded = response.xp_awarded;
-      await useAuthStore.getState().refreshProfile();
+      if (!error && data && typeof data === "object" && "score" in data) {
+        const payload = data as {
+          score: { total: number; correctness: number; speed: number; brevity: number; hintsPenalty: number };
+          xp_awarded: number;
+        };
+        score = payload.score;
+        xpAwarded = payload.xp_awarded ?? 0;
+        await useAuthStore.getState().refreshProfile();
+      } else if (error) {
+        console.error("submit_solution failed:", error.message);
+      }
     }
 
     const record: SolutionRecord = { code, result, score, hintsUsed, xpAwarded };
-
     set((state) => {
       const current = state.best[task.id];
       return {
-        best: !current || score.total > current.score.total ? { ...state.best, [task.id]: record } : state.best,
+        best:
+          !current || score.total > current.score.total
+            ? { ...state.best, [task.id]: record }
+            : state.best,
       };
     });
     return record;

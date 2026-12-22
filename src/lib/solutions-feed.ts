@@ -74,7 +74,9 @@ export function useSolutionsFeed(taskId: string): {
         score: row.score,
         execution_ms: row.execution_ms,
         created_at: row.created_at,
-        author_name: Array.isArray(row.profiles) ? (row.profiles[0]?.display_name ?? "Ученик") : (row.profiles?.display_name ?? "Ученик"),
+        author_name: Array.isArray(row.profiles)
+          ? (row.profiles[0]?.display_name ?? "Ученик")
+          : (row.profiles?.display_name ?? "Ученик"),
         like_count: row.solution_likes?.[0]?.count ?? 0,
         liked_by_me: Boolean(row.my_like && row.my_like.length > 0),
       }));

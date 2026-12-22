@@ -25,7 +25,7 @@ export const Route = createFileRoute("/leaderboard")({
   component: LeaderboardPage,
 });
 
-type Scope = "all" | "week" | string; // "all" | "week" | language id
+type Scope = "all" | "week" | string;
 
 interface Row {
   userId: string;
@@ -45,17 +45,23 @@ function LeaderboardPage() {
 
   useEffect(() => {
     setLoading(true);
-    let cancelled = false;
     (async () => {
       const { data, error } = await supabase.rpc("leaderboard", { p_scope: scope, p_limit: 25 });
-      if (cancelled) return;
-      const raw = (error ? [] : (data ?? [])) as { user_id: string; display_name: string; xp: number }[];
-      setRows(raw.map((r) => ({ userId: r.user_id, name: r.display_name, xp: Number(r.xp) })));
+      if (error) {
+        setRows([]);
+        setLoading(false);
+        return;
+      }
+      type RpcRow = { user_id: string; display_name: string; xp: number };
+      setRows(
+        ((data ?? []) as unknown as RpcRow[]).map((row) => ({
+          userId: row.user_id,
+          name: row.display_name,
+          xp: Number(row.xp),
+        })),
+      );
       setLoading(false);
     })();
-    return () => {
-      cancelled = true;
-    };
   }, [scope]);
 
   const tabs: { id: Scope; label: string }[] = useMemo(
@@ -123,7 +129,11 @@ function LeaderboardPage() {
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 font-mono text-sm">
-                  {index === 0 ? <Flame className="size-4 text-brand" /> : <Trophy className="size-4 text-muted-foreground" />}
+                  {index === 0 ? (
+                    <Flame className="size-4 text-brand" />
+                  ) : (
+                    <Trophy className="size-4 text-muted-foreground" />
+                  )}
                   {row.xp} XP
                 </span>
               </li>
@@ -133,7 +143,11 @@ function LeaderboardPage() {
       </GlowCard>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Свой профиль со всеми достижениями — <Link to="/profile" className="text-brand hover:underline">здесь</Link>.
+        Свой профиль со всеми достижениями —{" "}
+        <Link to="/profile" className="text-brand hover:underline">
+          здесь
+        </Link>
+        .
       </p>
     </main>
   );
