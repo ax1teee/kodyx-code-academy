@@ -94,7 +94,9 @@ export function Markdown({ source }: { source: string }) {
     if (heading) {
       const text = renderInline(heading[2] ?? "", `h${key}`);
       const size =
-        (heading[1]?.length ?? 0) <= 2 ? "text-2xl font-semibold tracking-tight" : "text-xl font-semibold";
+        (heading[1]?.length ?? 0) <= 2
+          ? "text-2xl font-semibold tracking-tight"
+          : "text-xl font-semibold";
       blocks.push(
         <p key={key++} className={`mt-2 mb-3 ${size}`}>
           {text}
@@ -124,7 +126,11 @@ export function Markdown({ source }: { source: string }) {
       while (index < lines.length) {
         const item = lines[index]?.match(LIST_ITEM_RE);
         if (!item) break;
-        items.push(<Fragment key={items.length}>{renderInline(item[1] ?? "", `ul${key}-${items.length}`)}</Fragment>);
+        items.push(
+          <Fragment key={items.length}>
+            {renderInline(item[1] ?? "", `ul${key}-${items.length}`)}
+          </Fragment>,
+        );
         index += 1;
       }
       blocks.push(
@@ -143,7 +149,11 @@ export function Markdown({ source }: { source: string }) {
       while (index < lines.length) {
         const item = lines[index]?.match(ORDERED_ITEM_RE);
         if (!item) break;
-        items.push(<Fragment key={items.length}>{renderInline(item[1] ?? "", `ol${key}-${items.length}`)}</Fragment>);
+        items.push(
+          <Fragment key={items.length}>
+            {renderInline(item[1] ?? "", `ol${key}-${items.length}`)}
+          </Fragment>,
+        );
         index += 1;
       }
       blocks.push(

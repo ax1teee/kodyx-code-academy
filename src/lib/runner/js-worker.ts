@@ -79,7 +79,9 @@ export const jsWorkerRunner = {
         worker.terminate();
         const data = event.data as { results?: TestOutcome[]; error?: string };
         resolve({
-          passed: Boolean(data.results && data.results.length > 0 && data.results.every((r) => r.passed)),
+          passed: Boolean(
+            data.results && data.results.length > 0 && data.results.every((r) => r.passed),
+          ),
           results: data.results ?? [],
           executionMs: Math.round(performance.now() - started),
           error: data.error ?? null,

@@ -93,7 +93,11 @@ export async function toggleLike(solutionId: string, liked: boolean): Promise<vo
   const userId = useAuthStore.getState().userId;
   if (!userId) return;
   if (liked) {
-    await supabase.from("solution_likes").delete().eq("solution_id", solutionId).eq("user_id", userId);
+    await supabase
+      .from("solution_likes")
+      .delete()
+      .eq("solution_id", solutionId)
+      .eq("user_id", userId);
   } else {
     await supabase.from("solution_likes").insert({ solution_id: solutionId });
   }

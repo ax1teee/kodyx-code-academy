@@ -35,4 +35,5 @@ export const tracks: Track[] = [
   { id: "blockchain", glow: "oklch(0.7 0.15 105)", nameKey: "blockchain" },
 ];
 
-export const trackById = (id: TrackId): Track | undefined => tracks.find((track) => track.id === id);
+export const trackById = (id: TrackId): Track | undefined =>
+  tracks.find((track) => track.id === id);

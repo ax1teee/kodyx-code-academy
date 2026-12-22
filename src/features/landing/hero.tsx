@@ -41,7 +41,10 @@ export function Hero() {
         {t.hero.subtitle}
       </motion.p>
 
-      <motion.div {...rise(0.24)} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <motion.div
+        {...rise(0.24)}
+        className="mt-10 flex flex-wrap items-center justify-center gap-3"
+      >
         <Magnetic>
           <Link to="/" hash="languages" className="btn btn-primary">
             {t.hero.primaryCta}

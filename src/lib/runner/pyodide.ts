@@ -26,7 +26,9 @@ async function loadPyodide(): Promise<PyodideApi> {
       script.onerror = () => reject(new Error("Не удалось загрузить интерпретатор Python"));
       document.head.appendChild(script);
     });
-    const factory = (window as unknown as { loadPyodide: (opts: { indexURL: string }) => Promise<PyodideApi> }).loadPyodide;
+    const factory = (
+      window as unknown as { loadPyodide: (opts: { indexURL: string }) => Promise<PyodideApi> }
+    ).loadPyodide;
     if (typeof factory !== "function") throw new Error("Pyodide недоступен");
     return factory({ indexURL: `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/` });
   })();

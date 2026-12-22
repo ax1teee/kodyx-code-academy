@@ -125,12 +125,13 @@ function LessonRow({
 }
 
 function LessonPreview({ slug }: { slug: string }) {
+  const t = useT();
   const body = lessonBody(slug);
   if (!body) return null;
   return (
     <details className="group">
       <summary className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-brand hover:underline">
-        {useT().course.continue}
+        {t.course.continue}
         <ArrowRight className="size-3.5 transition-transform group-open:rotate-90" />
       </summary>
       <div className="mt-3 rounded-2xl border bg-background/60 p-5">
@@ -224,7 +225,9 @@ function CoursePage() {
               <h1 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
                 {language.name}
               </h1>
-              <p className="mt-3 max-w-2xl text-pretty text-muted-foreground">{course.description}</p>
+              <p className="mt-3 max-w-2xl text-pretty text-muted-foreground">
+                {course.description}
+              </p>
               <button
                 type="button"
                 className="btn btn-primary btn-sm mt-6"
@@ -271,7 +274,11 @@ function CoursePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-semibold tracking-tight">{t.course.progress}</h2>
             <p className="text-sm text-muted-foreground">
-              {format(t.course.progressOf, { done: String(done.length), total: String(lessonsTotal) })} · {percent}%
+              {format(t.course.progressOf, {
+                done: String(done.length),
+                total: String(lessonsTotal),
+              })}{" "}
+              · {percent}%
             </p>
           </div>
           <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-secondary">
@@ -290,7 +297,9 @@ function CoursePage() {
       </Reveal>
 
       {/* Program */}
-      <h2 className="mt-14 text-2xl font-semibold tracking-tight sm:text-3xl">{t.course.program}</h2>
+      <h2 className="mt-14 text-2xl font-semibold tracking-tight sm:text-3xl">
+        {t.course.program}
+      </h2>
       <div className="mt-6 space-y-8">
         {course.modules.map((module, moduleIndex) => (
           <Reveal key={module.title} delay={moduleIndex * 0.05}>
@@ -311,7 +320,10 @@ function CoursePage() {
                     courseId={course.id}
                     lesson={lesson}
                     index={lessonIndex}
-                    done={lesson.slug !== undefined && isLessonDone(progressState, course.id, lesson.slug)}
+                    done={
+                      lesson.slug !== undefined &&
+                      isLessonDone(progressState, course.id, lesson.slug)
+                    }
                     onToggle={toggleLesson}
                   />
                 ))}

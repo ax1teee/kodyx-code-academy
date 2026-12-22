@@ -27,9 +27,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{t.notFound.title}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.notFound.text}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t.notFound.text}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -54,12 +52,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {t.error.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t.error.text}
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t.error.title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t.error.text}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {

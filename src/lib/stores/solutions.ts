@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
-import { runTests, type RunResult } from "@/lib/practice-runner";
+import type { CodeRunResult } from "@/lib/runner";
+import { getCodeRunner } from "@/lib/runner";
 import type { PracticeTask } from "@/content/practice-tasks";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/lib/stores/auth";
@@ -15,7 +16,7 @@ export interface ScoreBreakdown {
 
 export interface SolutionRecord {
   code: string;
-  result: RunResult;
+  result: CodeRunResult;
   score: ScoreBreakdown;
   hintsUsed: number;
   xpAwarded: number;
@@ -29,7 +30,7 @@ interface SolutionsState {
 
 /** Local mirror of the server formula, used to show guests a score. */
 export function scoreSolution(
-  result: RunResult,
+  result: Pick<CodeRunResult, "passed" | "executionMs">,
   code: string,
   reference: string,
   hintsUsed: number,
@@ -40,15 +41,29 @@ export function scoreSolution(
   const refLines = reference.split("\n").filter((l) => l.trim()).length || 3;
   const brevity = result.passed ? Math.max(0, 15 - Math.max(0, codeLines - refLines) * 2) : 0;
   const hintsPenalty = hintsUsed * 3;
-  const total = Math.round(Math.max(0, Math.min(100, correctness + speed + brevity - hintsPenalty)));
-  return { total, correctness, speed: Math.round(speed), brevity: Math.round(brevity), hintsPenalty };
+  const total = Math.round(
+    Math.max(0, Math.min(100, correctness + speed + brevity - hintsPenalty)),
+  );
+  return {
+    total,
+    correctness,
+    speed: Math.round(speed),
+    brevity: Math.round(brevity),
+    hintsPenalty,
+  };
 }
 
 export const useSolutionsStore = create<SolutionsState>((set) => ({
   best: {},
 
   submit: async (task, code, hintsUsed) => {
-    const result = runTests(task, code);
+    const runner = getCodeRunner(task.language);
+    const result = await runner.run({
+      language: task.language,
+      functionName: task.functionName,
+      code,
+      tests: task.tests,
+    });
     const localScore = scoreSolution(result, code, task.reference, hintsUsed);
     const userId = useAuthStore.getState().userId;
 
@@ -66,7 +81,13 @@ export const useSolutionsStore = create<SolutionsState>((set) => ({
       });
       if (!error && data && typeof data === "object" && "score" in data) {
         const payload = data as {
-          score: { total: number; correctness: number; speed: number; brevity: number; hintsPenalty: number };
+          score: {
+            total: number;
+            correctness: number;
+            speed: number;
+            brevity: number;
+            hintsPenalty: number;
+          };
           xp_awarded: number;
         };
         score = payload.score;

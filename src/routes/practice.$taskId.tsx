@@ -8,20 +8,23 @@ import {
   Lightbulb,
   ListChecks,
   Play,
+  Send,
   Sparkles,
   ThumbsUp,
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import type { CodeRunResult } from "@/lib/runner";
 
 import { GlowCard } from "@/components/effects/glow-card";
 import { SolutionsFeed } from "@/components/practice/solutions-feed";
+import { CodeEditor } from "@/components/practice/code-editor";
+import { TestResults } from "@/components/practice/test-results";
 import { Markdown } from "@/components/content/markdown";
 import { catalogLanguageById } from "@/content/catalog-languages";
 import { practiceTasks, type PracticeTask } from "@/content/practice-tasks";
-import { useT } from "@/lib/i18n";
-import { scoreSolution, useSolutionsStore, type ScoreBreakdown } from "@/lib/stores/solutions";
-import { runTests, type RunResult } from "@/lib/practice-runner";
+import { getCodeRunner } from "@/lib/runner";
+import { useSolutionsStore, type ScoreBreakdown } from "@/lib/stores/solutions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/practice/$taskId")({
@@ -29,7 +32,11 @@ export const Route = createFileRoute("/practice/$taskId")({
     const task = practiceTasks.find((t) => t.id === params.taskId);
     const title = task ? `${task.title} — практика — Kodyx` : "Kodyx";
     return {
-      meta: [{ title }, { property: "og:title", content: title }, { property: "og:type", content: "website" }],
+      meta: [
+        { title },
+        { property: "og:title", content: title },
+        { property: "og:type", content: "website" },
+      ],
     };
   },
   component: PracticePage,
@@ -117,20 +124,16 @@ function ScoreCard({ score }: { score: ScoreBreakdown }) {
   );
 }
 
-function SplitSolution({
-  userCode,
-  task,
-}: {
-  userCode: string;
-  task: PracticeTask;
-}) {
+function SplitSolution({ userCode, task }: { userCode: string; task: PracticeTask }) {
   const userLines = userCode.split("\n");
   const refLines = task.reference.split("\n");
   const maxLen = Math.max(userLines.length, refLines.length);
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-2xl border bg-glass p-4">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Ваше решение</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Ваше решение
+        </p>
         <pre className="mt-3 overflow-x-auto rounded-xl border bg-[oklch(0.2_0.02_285)] p-4 font-mono text-[13px]">
           {userLines.map((line, i) => (
             <div key={i} className={cn(refLines[i] === line ? "" : "text-code-number")}>
@@ -140,7 +143,9 @@ function SplitSolution({
         </pre>
       </div>
       <div className="rounded-2xl border bg-glass p-4">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Эталонное решение</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Эталонное решение
+        </p>
         <pre className="mt-3 overflow-x-auto rounded-xl border bg-[oklch(0.2_0.02_285)] p-4 font-mono text-[13px] text-code-string">
           {refLines.map((line, i) => (
             <div key={i}>{line}</div>
@@ -149,7 +154,9 @@ function SplitSolution({
       </div>
       {maxLen === 0 && null}
       <div className="rounded-2xl border bg-glass p-4 md:col-span-2">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Почему так лучше</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Почему так лучше
+        </p>
         <ul className="mt-3 space-y-1.5 text-sm">
           {task.referenceNotes.techniques.map((technique) => (
             <li key={technique} className="flex items-start gap-2">
@@ -213,8 +220,14 @@ function PracticePage() {
   const [code, setCode] = useState(task?.starterCode ?? "");
   const [hintsUsed, setHintsUsed] = useState(0);
   const [visibleHints, setVisibleHints] = useState(0);
-  const [outcome, setOutcome] = useState<{ score: ScoreBreakdown; code: string; elegant: boolean } | null>(null);
+  const [outcome, setOutcome] = useState<{
+    score: ScoreBreakdown;
+    code: string;
+    elegant: boolean;
+  } | null>(null);
   const [running, setRunning] = useState(false);
+  const [runResult, setRunResult] = useState<CodeRunResult | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [liked, setLiked] = useState(false);
   const [retake, setRetake] = useState(0);
@@ -228,8 +241,7 @@ function PracticePage() {
         <GlowCard className="w-full p-8 text-center">
           <p className="text-lg font-semibold">Задача не найдена</p>
           <Link to="/catalog" className="btn btn-ghost mt-6">
-            <ArrowLeft className="size-4" />
-            В каталог
+            <ArrowLeft className="size-4" />В каталог
           </Link>
         </GlowCard>
       </main>
@@ -237,6 +249,24 @@ function PracticePage() {
   }
 
   const language = catalogLanguageById(task.language)!;
+
+  /** Runs the open tests through the CodeRunner for this language. */
+  async function handleRun() {
+    setRunError(null);
+    setRunning(true);
+    try {
+      const runner = getCodeRunner(task!.language);
+      const result = await runner.run({
+        language: task!.language,
+        functionName: task!.functionName,
+        code,
+        tests: task!.tests,
+      });
+      setRunResult(result);
+    } finally {
+      setRunning(false);
+    }
+  }
 
   async function handleSubmit() {
     setRunning(true);
@@ -265,9 +295,11 @@ function PracticePage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-28 pb-24">
-      <Link to="/catalog" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" />
-        В каталог
+      <Link
+        to="/catalog"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />В каталог
       </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
@@ -289,7 +321,11 @@ function PracticePage() {
                 {language.name}
               </span>
               <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
-                {task.difficulty === "easy" ? "Легкая" : task.difficulty === "medium" ? "Средняя" : "Сложная"}
+                {task.difficulty === "easy"
+                  ? "Легкая"
+                  : task.difficulty === "medium"
+                    ? "Средняя"
+                    : "Сложная"}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs text-brand">
                 <Award className="size-3" /> +{task.xp} XP
@@ -301,26 +337,33 @@ function PracticePage() {
             </div>
 
             <div className="mt-6">
-              <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Ваш код</p>
-              <textarea
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                spellCheck={false}
-                rows={Math.max(8, code.split("\n").length + 2)}
-                className="w-full rounded-2xl border bg-[oklch(0.2_0.02_285)] p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-brand"
-              />
+              <CodeEditor value={code} onChange={setCode} language={task.language} />
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={handleSubmit} disabled={running} className="btn btn-primary btn-sm">
+              <button
+                type="button"
+                onClick={handleRun}
+                disabled={running}
+                className="btn btn-ghost btn-sm"
+              >
                 <Play className="size-4" />
-                  {running ? "Проверяем…" : "Проверить решение"}
-                </button>
-                {submitError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {submitError}
-                  </p>
-                )}
+                Запустить
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={running}
+                className="btn btn-primary btn-sm"
+              >
+                <Send className="size-4" />
+                {running ? "Проверяем…" : "Отправить"}
+              </button>
+              {submitError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {submitError}
+                </p>
+              )}
               {outcome && (
                 <button
                   type="button"
@@ -331,6 +374,20 @@ function PracticePage() {
                 </button>
               )}
             </div>
+
+            {runError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                {runError}
+              </p>
+            )}
+            {runResult && (
+              <div className="mt-4">
+                <TestResults result={runResult} />
+              </div>
+            )}
 
             {showHints.length > 0 && (
               <div className="mt-4 space-y-2">
@@ -362,14 +419,21 @@ function PracticePage() {
           </GlowCard>
 
           {outcome && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6"
+            >
               <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
                 <ScoreCard score={outcome.score} />
                 {outcome.elegant && (
                   <div className="flex flex-col items-center gap-3 rounded-2xl border border-brand/40 bg-glass p-6">
                     <span
                       className="grid size-14 place-items-center rounded-full"
-                      style={{ background: "color-mix(in oklab, var(--brand) 15%, transparent)", boxShadow: "var(--shadow-glow)" }}
+                      style={{
+                        background: "color-mix(in oklab, var(--brand) 15%, transparent)",
+                        boxShadow: "var(--shadow-glow)",
+                      }}
                     >
                       <Sparkles className="size-7 text-brand" />
                     </span>
@@ -392,7 +456,8 @@ function PracticePage() {
           <section>
             <h2 className="text-xl font-semibold tracking-tight">Лента решений</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Решения других учеников по этой задаче. Лайк можно поставить после того, как решите её сами.
+              Решения других учеников по этой задаче. Лайк можно поставить после того, как решите её
+              сами.
             </p>
             <div className="mt-4">
               <SolutionsFeed taskId={task.id} viewerSolved={solved} />

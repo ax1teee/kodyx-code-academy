@@ -38,7 +38,9 @@ async function migrateToCloud(progress: ProgressMap): Promise<void> {
     slugs.map((lessonSlug) => ({ course_id: courseId, lesson_slug: lessonSlug })),
   );
   if (rows.length === 0) return;
-  await supabase.from("user_lessons").upsert(rows, { onConflict: "user_id,lesson_slug", ignoreDuplicates: true });
+  await supabase
+    .from("user_lessons")
+    .upsert(rows, { onConflict: "user_id,lesson_slug", ignoreDuplicates: true });
 }
 
 interface ProgressState {

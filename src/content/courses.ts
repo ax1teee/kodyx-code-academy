@@ -87,9 +87,24 @@ export const courses: Course[] = [
         title: "Первые шаги в JavaScript",
         summary: "Переменные, вывод в консоль и первые вычисления.",
         lessons: [
-          { title: "Первый код: console.log", minutes: 5, slug: "javascript/first-log", taskCount: 5 },
-          { title: "Переменные let и const", minutes: 8, slug: "javascript/variables", taskCount: 6 },
-          { title: "Строки и шаблонные литералы", minutes: 9, slug: "javascript/strings", taskCount: 6 },
+          {
+            title: "Первый код: console.log",
+            minutes: 5,
+            slug: "javascript/first-log",
+            taskCount: 5,
+          },
+          {
+            title: "Переменные let и const",
+            minutes: 8,
+            slug: "javascript/variables",
+            taskCount: 6,
+          },
+          {
+            title: "Строки и шаблонные литералы",
+            minutes: 9,
+            slug: "javascript/strings",
+            taskCount: 6,
+          },
         ],
       },
       {

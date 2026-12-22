@@ -50,9 +50,7 @@ export function SolutionsFeed({ taskId, viewerSolved }: Props) {
               force((n) => n + 1);
             }}
             title={
-              !viewerSolved
-                ? "Лайкать можно после того, как вы сами решили задачу"
-                : undefined
+              !viewerSolved ? "Лайкать можно после того, как вы сами решили задачу" : undefined
             }
             className={cn(
               "mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",

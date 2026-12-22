@@ -23,7 +23,13 @@ const MAX_TILT = 7;
 const spring = { stiffness: 170, damping: 16, mass: 0.6 };
 
 /** Glass card with a gradient border and a spotlight that follows the cursor. */
-export function GlowCard({ children, className, tilt = false, glow, active = false }: GlowCardProps) {
+export function GlowCard({
+  children,
+  className,
+  tilt = false,
+  glow,
+  active = false,
+}: GlowCardProps) {
   const reduceMotion = useReducedMotion();
   const rotateX = useSpring(useMotionValue(0), spring);
   const rotateY = useSpring(useMotionValue(0), spring);

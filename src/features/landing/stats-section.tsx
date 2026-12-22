@@ -16,7 +16,10 @@ export function StatsSection() {
         <GlowCard>
           <dl className="grid grid-cols-2 gap-y-10 px-6 py-10 lg:grid-cols-4 lg:py-14">
             {stats.map((stat) => (
-              <div key={stat.id} className="flex flex-col-reverse items-center gap-2 px-2 text-center">
+              <div
+                key={stat.id}
+                className="flex flex-col-reverse items-center gap-2 px-2 text-center"
+              >
                 <dt className="text-sm text-muted-foreground">{t.stats.items[stat.id]}</dt>
                 <dd className="text-gradient text-4xl font-semibold tracking-tight sm:text-5xl">
                   <AnimatedNumber value={stat.value} suffix={stat.suffix} />

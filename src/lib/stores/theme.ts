@@ -27,7 +27,8 @@ function apply(theme: Theme) {
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
   theme: "dark",
-  sync: () => set({ theme: document.documentElement.classList.contains("dark") ? "dark" : "light" }),
+  sync: () =>
+    set({ theme: document.documentElement.classList.contains("dark") ? "dark" : "light" }),
   toggle: () => {
     const theme: Theme = get().theme === "dark" ? "light" : "dark";
     apply(theme);

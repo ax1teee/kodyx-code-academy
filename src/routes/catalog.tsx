@@ -37,7 +37,13 @@ interface Filters {
   sort: SortId;
 }
 
-const emptyFilters: Filters = { query: "", languageId: null, trackId: null, level: null, sort: "popularity" };
+const emptyFilters: Filters = {
+  query: "",
+  languageId: null,
+  trackId: null,
+  level: null,
+  sort: "popularity",
+};
 
 function applyFilters(all: Course[], filters: Filters): Course[] {
   const query = filters.query.trim().toLowerCase();
@@ -47,7 +53,8 @@ function applyFilters(all: Course[], filters: Filters): Course[] {
     if (filters.level && course.level !== filters.level) return false;
     if (query) {
       const language = catalogLanguageById(course.id);
-      const haystack = `${language?.name ?? ""} ${language?.tagline ?? ""} ${course.description}`.toLowerCase();
+      const haystack =
+        `${language?.name ?? ""} ${language?.tagline ?? ""} ${course.description}`.toLowerCase();
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -93,7 +100,10 @@ function FilterChip({
               boxShadow: `0 6px 24px -6px color-mix(in oklab, ${glow} 60%, transparent)`,
             }
           : active
-            ? { backgroundColor: "color-mix(in oklab, var(--brand) 18%, transparent)", borderColor: "color-mix(in oklab, var(--brand) 50%, transparent)" }
+            ? {
+                backgroundColor: "color-mix(in oklab, var(--brand) 18%, transparent)",
+                borderColor: "color-mix(in oklab, var(--brand) 50%, transparent)",
+              }
             : undefined
       }
     >
@@ -109,7 +119,11 @@ function CatalogPage() {
 
   // Instant but batched: every keystroke recomputes the list once.
   const visible = useMemo(() => applyFilters(courses, filters), [filters]);
-  const dirty = filters.query !== "" || filters.languageId !== null || filters.trackId !== null || filters.level !== null;
+  const dirty =
+    filters.query !== "" ||
+    filters.languageId !== null ||
+    filters.trackId !== null ||
+    filters.level !== null;
 
   const set = (patch: Partial<Filters>) => setFilters((prev) => ({ ...prev, ...patch }));
 
@@ -156,7 +170,9 @@ function CatalogPage() {
 
       {/* Language chips */}
       <div className="mt-6">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{c.language}</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {c.language}
+        </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <FilterChip active={!filters.languageId} onClick={() => set({ languageId: null })}>
             {c.allLanguages}
@@ -166,7 +182,9 @@ function CatalogPage() {
               key={language.id}
               glow={language.glow}
               active={filters.languageId === language.id}
-              onClick={() => set({ languageId: filters.languageId === language.id ? null : language.id })}
+              onClick={() =>
+                set({ languageId: filters.languageId === language.id ? null : language.id })
+              }
             >
               {language.name}
             </FilterChip>
@@ -176,7 +194,9 @@ function CatalogPage() {
 
       {/* Track chips */}
       <div className="mt-4">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{c.direction}</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {c.direction}
+        </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <FilterChip active={!filters.trackId} onClick={() => set({ trackId: null })}>
             {c.allDirections}
@@ -196,7 +216,9 @@ function CatalogPage() {
 
       {/* Level chips */}
       <div className="mt-4">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{c.level}</p>
+        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {c.level}
+        </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <FilterChip active={!filters.level} onClick={() => set({ level: null })}>
             {c.allLevels}
@@ -214,7 +236,9 @@ function CatalogPage() {
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">{format(c.found, { count: String(visible.length) })}</p>
+        <p className="text-sm text-muted-foreground">
+          {format(c.found, { count: String(visible.length) })}
+        </p>
         {dirty && (
           <button
             type="button"
@@ -269,7 +293,9 @@ function CatalogPage() {
                       </span>
                     </div>
                     <h3 className="mt-4 text-lg font-semibold tracking-tight">{language.name}</h3>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{language.tagline}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                      {language.tagline}
+                    </p>
                     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
                         <Users className="size-3.5" /> {formatNumber(course.popularity)}

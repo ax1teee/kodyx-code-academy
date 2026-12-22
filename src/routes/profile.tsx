@@ -64,7 +64,10 @@ function ActivityCalendar({ days }: { days: Map<string, number> }) {
                 intensity === 0
                   ? "color-mix(in oklab, var(--foreground) 6%, transparent)"
                   : `color-mix(in oklab, var(--brand) ${intensity * 25 + 15}%, transparent)`,
-              boxShadow: intensity >= 2 ? "0 0 8px color-mix(in oklab, var(--brand) 50%, transparent)" : undefined,
+              boxShadow:
+                intensity >= 2
+                  ? "0 0 8px color-mix(in oklab, var(--brand) 50%, transparent)"
+                  : undefined,
             }}
           />
         );
@@ -79,7 +82,10 @@ function SkillRadar({ skills }: { skills: SkillSlice[] }) {
   const radius = 80;
   const points = skills.map((skill, i) => {
     const r = (skill.count / max) * radius;
-    return { x: 100 + Math.cos(angle(i, skills.length)) * r, y: 100 + Math.sin(angle(i, skills.length)) * r };
+    return {
+      x: 100 + Math.cos(angle(i, skills.length)) * r,
+      y: 100 + Math.sin(angle(i, skills.length)) * r,
+    };
   });
   const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
   return (
@@ -148,9 +154,18 @@ function ProfilePage() {
     (async () => {
       const [activityRes, skillsRes, solvedRes, elegantRes] = await Promise.all([
         supabase.from("activity_days").select("day, xp").eq("user_id", userId),
-        supabase.from("solutions").select("language, task_id").eq("user_id", userId).eq("passed", true),
+        supabase
+          .from("solutions")
+          .select("language, task_id")
+          .eq("user_id", userId)
+          .eq("passed", true),
         supabase.from("solutions").select("task_id").eq("user_id", userId).eq("passed", true),
-        supabase.from("solutions").select("task_id").eq("user_id", userId).eq("passed", true).gte("score", 90),
+        supabase
+          .from("solutions")
+          .select("task_id")
+          .eq("user_id", userId)
+          .eq("passed", true)
+          .gte("score", 90),
       ]);
       const map = new Map<string, number>();
       for (const row of (activityRes.data ?? []) as ActivityRow[]) map.set(row.day, row.xp);
@@ -158,10 +173,15 @@ function ProfilePage() {
 
       const perLang = new Map<string, Set<string>>();
       for (const row of (skillsRes.data ?? []) as { language: string; task_id: string }[]) {
-        (perLang.get(row.language) ?? perLang.set(row.language, new Set()).get(row.language)!).add(row.task_id);
+        (perLang.get(row.language) ?? perLang.set(row.language, new Set()).get(row.language)!).add(
+          row.task_id,
+        );
       }
-      setSkills([...perLang.entries()].map(([language, tasks]) => ({ language, count: tasks.size })));
-      const uniqueTasks = (rows: { task_id: string }[] | null) => new Set((rows ?? []).map((r) => r.task_id)).size;
+      setSkills(
+        [...perLang.entries()].map(([language, tasks]) => ({ language, count: tasks.size })),
+      );
+      const uniqueTasks = (rows: { task_id: string }[] | null) =>
+        new Set((rows ?? []).map((r) => r.task_id)).size;
       setSolvedCount(uniqueTasks(solvedRes.data));
       setElegantCount(uniqueTasks(elegantRes.data));
       setLoading(false);
@@ -180,7 +200,8 @@ function ProfilePage() {
         <GlowCard className="w-full p-8 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Профиль</h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Войдите, чтобы видеть XP, серию дней, достижения и радар навыков. Гостевой прогресс перенесётся автоматически.
+            Войдите, чтобы видеть XP, серию дней, достижения и радар навыков. Гостевой прогресс
+            перенесётся автоматически.
           </p>
           <Link to="/login" className="btn btn-primary mt-8">
             Войти
@@ -201,7 +222,9 @@ function ProfilePage() {
             {(profile?.display_name ?? "У").slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{profile?.display_name ?? "Ученик"}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {profile?.display_name ?? "Ученик"}
+            </h1>
             <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Trophy className="size-4 text-brand" /> Уровень {level}
@@ -229,7 +252,7 @@ function ProfilePage() {
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            До уровня {level + 1}: {(profile?.xp ?? 0)} / {xpForNextLevel(profile?.xp ?? 0)} XP
+            До уровня {level + 1}: {profile?.xp ?? 0} / {xpForNextLevel(profile?.xp ?? 0)} XP
           </p>
         </div>
       </GlowCard>
@@ -269,12 +292,16 @@ function ProfilePage() {
                 style={{
                   opacity: has ? 1 : 0.35,
                   boxShadow: has ? "var(--shadow-glow)" : undefined,
-                  borderColor: has ? "color-mix(in oklab, var(--brand) 50%, transparent)" : undefined,
+                  borderColor: has
+                    ? "color-mix(in oklab, var(--brand) 50%, transparent)"
+                    : undefined,
                 }}
               >
                 <span className="text-2xl">{achievement.icon}</span>
                 <p className="mt-1.5 text-xs font-semibold">{achievement.title}</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{achievement.description}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {achievement.description}
+                </p>
               </div>
             );
           })}

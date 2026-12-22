@@ -5,6 +5,8 @@
 import type { TaskTest } from "@/content/practice-tasks";
 
 export interface RunOptions {
+  /** Task language id ("python", "javascript", "htmlcss", ...). */
+  language: string;
   functionName: string;
   code: string;
   tests: TaskTest[];

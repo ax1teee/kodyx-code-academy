@@ -42,7 +42,8 @@ export const en: Dictionary = {
   languages: {
     eyebrow: "Step one",
     title: "Pick a language",
-    subtitle: "Not sure where to start? Any of these works for a beginner — we guide you from the first line.",
+    subtitle:
+      "Not sure where to start? Any of these works for a beginner — we guide you from the first line.",
     selected: "Selected",
     taglines: {
       python: "Easy start, data and AI",
@@ -61,11 +62,23 @@ export const en: Dictionary = {
     subtitle: "Tell us what you want to build and we will assemble a route of topics and projects.",
     selected: "Selected",
     items: {
-      web: { title: "Web development", description: "Sites and web apps that open in any browser." },
-      mobile: { title: "Mobile apps", description: "Apps for iOS and Android — from idea to phone screen." },
+      web: {
+        title: "Web development",
+        description: "Sites and web apps that open in any browser.",
+      },
+      mobile: {
+        title: "Mobile apps",
+        description: "Apps for iOS and Android — from idea to phone screen.",
+      },
       data: { title: "Data & AI", description: "Data analysis, neural networks and automation." },
-      games: { title: "Game development", description: "Mechanics, graphics and logic — from arcades to 3D." },
-      backend: { title: "Backend", description: "Servers, databases and everything under the hood." },
+      games: {
+        title: "Game development",
+        description: "Mechanics, graphics and logic — from arcades to 3D.",
+      },
+      backend: {
+        title: "Backend",
+        description: "Servers, databases and everything under the hood.",
+      },
       devops: { title: "DevOps", description: "Automation, clouds and reliable services." },
     },
   },
@@ -74,10 +87,22 @@ export const en: Dictionary = {
     title: "How it works",
     subtitle: "Four steps from “never wrote code” to your own project.",
     steps: [
-      { title: "Pick a route", text: "A language and a track are enough for us to build your personal plan." },
-      { title: "Take short lessons", text: "5–10 minutes each: a bit of theory, then practice right away." },
-      { title: "Code in the browser", text: "The editor checks your solution instantly and hints when something is off." },
-      { title: "Build a project", text: "Every module ends with a real project for your portfolio." },
+      {
+        title: "Pick a route",
+        text: "A language and a track are enough for us to build your personal plan.",
+      },
+      {
+        title: "Take short lessons",
+        text: "5–10 minutes each: a bit of theory, then practice right away.",
+      },
+      {
+        title: "Code in the browser",
+        text: "The editor checks your solution instantly and hints when something is off.",
+      },
+      {
+        title: "Build a project",
+        text: "Every module ends with a real project for your portfolio.",
+      },
     ],
   },
   stats: {
@@ -95,32 +120,38 @@ export const en: Dictionary = {
     subtitle: "Stories from students who had never written a line of code.",
     items: [
       {
-        quote: "I thought programming was hard and boring. Ten minutes in, my first program was running.",
+        quote:
+          "I thought programming was hard and boring. Ten minutes in, my first program was running.",
         name: "Alina Morozova",
         role: "Designer, learning JavaScript",
       },
       {
-        quote: "Lessons are short, so I study on the subway. In two months I built a Telegram bot for my team.",
+        quote:
+          "Lessons are short, so I study on the subway. In two months I built a Telegram bot for my team.",
         name: "Timur Gareev",
         role: "Manager, learning Python",
       },
       {
-        quote: "I love that code is checked instantly. Nothing to install, no guessing where the bug is.",
+        quote:
+          "I love that code is checked instantly. Nothing to install, no guessing where the bug is.",
         name: "Sonya Belova",
         role: "Student, learning Python",
       },
       {
-        quote: "I kept dropping video courses. Here you write code from minute one — it pulls you in like a game.",
+        quote:
+          "I kept dropping video courses. Here you write code from minute one — it pulls you in like a game.",
         name: "Igor Vlasov",
         role: "Engineer, learning Go",
       },
       {
-        quote: "I picked the Mobile apps track and got a clear plan. I no longer wonder what to learn next.",
+        quote:
+          "I picked the Mobile apps track and got a clear plan. I no longer wonder what to learn next.",
         name: "Daria Kim",
         role: "Marketer, learning Swift",
       },
       {
-        quote: "My son is 14 and studies on his own. He recently showed us his first game — we are so proud.",
+        quote:
+          "My son is 14 and studies on his own. He recently showed us his first game — we are so proud.",
         name: "Oleg Nazarov",
         role: "Student's dad",
       },

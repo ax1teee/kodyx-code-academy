@@ -44,7 +44,6 @@ function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     useAuthStore.getState().init();
   }, []);
@@ -54,7 +53,9 @@ function LoginPage() {
     setBusy(true);
     setError(null);
     const err =
-      mode === "signin" ? await signIn(email, password) : await signUp(email, password, name || "Ученик");
+      mode === "signin"
+        ? await signIn(email, password)
+        : await signUp(email, password, name || "Ученик");
     setBusy(false);
     if (err) {
       setError(err);
@@ -141,7 +142,11 @@ function LoginPage() {
             />
           </label>
 
-          {error && <p className="rounded-xl bg-destructive/10 px-3.5 py-2 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="rounded-xl bg-destructive/10 px-3.5 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <button type="submit" disabled={busy} className="btn btn-primary w-full">
             {busy ? "Секунду…" : mode === "signin" ? "Войти" : "Создать аккаунт"}
@@ -159,7 +164,10 @@ function LoginPage() {
           {mode === "signin" ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти"}
         </button>
 
-        <Link to="/" className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <Link
+          to="/"
+          className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-4" />
           На главную
         </Link>

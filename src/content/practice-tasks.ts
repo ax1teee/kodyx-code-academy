@@ -69,11 +69,30 @@ export const practiceTasks: PracticeTask[] = [
     functionName: "fizzbuzz",
     starterCode: "def fizzbuzz(n):\n    # напишите ваш код здесь\n    pass\n",
     reference:
-      "def fizzbuzz(n):\n    return [\"FizzBuzz\" if x % 15 == 0 else \"Fizz\" if x % 3 == 0 else \"Buzz\" if x % 5 == 0 else x for x in range(1, n + 1)]\n",
+      'def fizzbuzz(n):\n    return ["FizzBuzz" if x % 15 == 0 else "Fizz" if x % 3 == 0 else "Buzz" if x % 5 == 0 else x for x in range(1, n + 1)]\n',
     tests: [
       { args: [5], expected: [1, 2, "Fizz", 4, "Buzz"] },
       { args: [3], expected: [1, 2, "Fizz"] },
-      { args: [15], expected: [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"] },
+      {
+        args: [15],
+        expected: [
+          1,
+          2,
+          "Fizz",
+          4,
+          "Buzz",
+          "Fizz",
+          7,
+          8,
+          "Fizz",
+          "Buzz",
+          11,
+          "Fizz",
+          13,
+          14,
+          "FizzBuzz",
+        ],
+      },
       { args: [1], expected: [1] },
     ],
     hints: [
@@ -97,8 +116,7 @@ export const practiceTasks: PracticeTask[] = [
       "Напишите функцию `is_palindrome(word)`, которая возвращает True, если слово читается одинаково в обе стороны, и False иначе. Регистр не важен.",
     functionName: "is_palindrome",
     starterCode: "def is_palindrome(word):\n    # напишите ваш код здесь\n    pass\n",
-    reference:
-      "def is_palindrome(word):\n    word = word.lower()\n    return word == word[::-1]\n",
+    reference: "def is_palindrome(word):\n    word = word.lower()\n    return word == word[::-1]\n",
     tests: [
       { args: ["шалаш"], expected: true },
       { args: ["Аня"], expected: false },
@@ -110,7 +128,10 @@ export const practiceTasks: PracticeTask[] = [
       "Срез word[::-1] переворачивает строку.",
     ],
     referenceNotes: {
-      techniques: ["срез строки с отрицательным шагом", "сравнение строки с её перевёрнутой копией"],
+      techniques: [
+        "срез строки с отрицательным шагом",
+        "сравнение строки с её перевёрнутой копией",
+      ],
       timeComplexity: "O(n)",
       memoryComplexity: "O(n)",
     },
@@ -124,7 +145,8 @@ export const practiceTasks: PracticeTask[] = [
     statement:
       "Напишите функцию `twoSum(numbers, target)`, которая возвращает индексы двух чисел, дающих в сумме target, или null, если такой пары нет.",
     functionName: "twoSum",
-    starterCode: "function twoSum(numbers, target) {\n  // напишите ваш код здесь\n  return null;\n}\n",
+    starterCode:
+      "function twoSum(numbers, target) {\n  // напишите ваш код здесь\n  return null;\n}\n",
     reference:
       "function twoSum(numbers, target) {\n  const seen = new Map();\n  for (let i = 0; i < numbers.length; i++) {\n    const need = target - numbers[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(numbers[i], i);\n  }\n  return null;\n}\n",
     tests: [
@@ -188,7 +210,13 @@ export const practiceTasks: PracticeTask[] = [
       { args: [[1, 2, 3, 4, 5], 2], expected: [[1, 2], [3, 4], [5]] },
       { args: [[1, 2, 3], 1], expected: [[1], [2], [3]] },
       { args: [[], 3], expected: [] },
-      { args: [[1, 2, 3, 4, 5, 6], 3], expected: [[1, 2, 3], [4, 5, 6]] },
+      {
+        args: [[1, 2, 3, 4, 5, 6], 3],
+        expected: [
+          [1, 2, 3],
+          [4, 5, 6],
+        ],
+      },
     ],
     hints: [
       "Число кусков — Math.ceil(длина / size).",
@@ -211,8 +239,7 @@ export const practiceTasks: PracticeTask[] = [
       "В этом задании вы собираете HTML-разметку в виде строки. Напишите функцию `cardHtml(title, text)`, которая возвращает разметку карточки: заголовок в теге `<h2>` и текст в `<p>`.",
     functionName: "cardHtml",
     starterCode: "function cardHtml(title, text) {\n  // напишите ваш код здесь\n  return '';\n}\n",
-    reference:
-      "function cardHtml(title, text) {\n  return `<h2>${title}</h2><p>${text}</p>`;\n}\n",
+    reference: "function cardHtml(title, text) {\n  return `<h2>${title}</h2><p>${text}</p>`;\n}\n",
     tests: [
       { args: ["Заголовок", "Текст"], expected: "<h2>Заголовок</h2><p>Текст</p>" },
       { args: ["A", "B"], expected: "<h2>A</h2><p>B</p>" },
@@ -223,7 +250,10 @@ export const practiceTasks: PracticeTask[] = [
       "Шаблонная строка с ${...} склеит всё аккуратнее, чем плюсы.",
     ],
     referenceNotes: {
-      techniques: ["шаблонные строки для сборки разметки", "читаемая структура «тег вокруг значения»"],
+      techniques: [
+        "шаблонные строки для сборки разметки",
+        "читаемая структура «тег вокруг значения»",
+      ],
       timeComplexity: "O(n)",
       memoryComplexity: "O(n)",
     },

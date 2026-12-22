@@ -80,7 +80,11 @@ export function CodeDemo() {
   const typing = chars < code.length;
 
   return (
-    <div role="group" aria-label={t.demo.label} className="overflow-hidden rounded-[inherit] text-left">
+    <div
+      role="group"
+      aria-label={t.demo.label}
+      className="overflow-hidden rounded-[inherit] text-left"
+    >
       <div className="flex items-center gap-3 border-b px-4 py-3">
         <div className="flex gap-1.5" aria-hidden>
           <span className="size-2.5 rounded-full bg-foreground/15" />
@@ -117,7 +121,10 @@ export function CodeDemo() {
 
       <div
         className="flex gap-4 overflow-x-auto px-4 py-4 font-mono text-[13px] sm:text-sm"
-        style={{ minHeight: `${maxCodeLines * LINE_HEIGHT_REM + 2}rem`, lineHeight: `${LINE_HEIGHT_REM}rem` }}
+        style={{
+          minHeight: `${maxCodeLines * LINE_HEIGHT_REM + 2}rem`,
+          lineHeight: `${LINE_HEIGHT_REM}rem`,
+        }}
       >
         <div aria-hidden className="text-right text-muted-foreground/50 select-none">
           {Array.from({ length: maxCodeLines }, (_, index) => (
@@ -149,7 +156,10 @@ export function CodeDemo() {
         </div>
         <div
           className="mt-2"
-          style={{ minHeight: `${maxOutputLines * LINE_HEIGHT_REM}rem`, lineHeight: `${LINE_HEIGHT_REM}rem` }}
+          style={{
+            minHeight: `${maxOutputLines * LINE_HEIGHT_REM}rem`,
+            lineHeight: `${LINE_HEIGHT_REM}rem`,
+          }}
         >
           {output.slice(0, lines).map((line, index) => (
             <div key={index} className="text-code-string">

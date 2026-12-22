@@ -17,7 +17,11 @@ export function Testimonials() {
 
   return (
     <section id="reviews" className="mx-auto max-w-6xl px-5 py-24">
-      <SectionHeading eyebrow={t.reviews.eyebrow} title={t.reviews.title} subtitle={t.reviews.subtitle} />
+      <SectionHeading
+        eyebrow={t.reviews.eyebrow}
+        title={t.reviews.title}
+        subtitle={t.reviews.subtitle}
+      />
       <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {t.reviews.items.map((review, index) => (
           <Reveal key={review.name} delay={(index % 3) * 0.07} className="h-full">
@@ -37,7 +41,9 @@ export function Testimonials() {
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{review.name}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{review.role}</span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {review.role}
+                    </span>
                   </span>
                 </figcaption>
               </figure>
