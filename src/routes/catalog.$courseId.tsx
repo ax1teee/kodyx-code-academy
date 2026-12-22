@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   Clock,
@@ -17,6 +18,7 @@ import { Markdown } from "@/components/content/markdown";
 import { GlowCard } from "@/components/effects/glow-card";
 import { Reveal } from "@/components/effects/reveal";
 import { catalogLanguageById } from "@/content/catalog-languages";
+import { tasksForLanguage } from "@/content/practice-tasks";
 import { courseById, totalLessons, type CourseLesson } from "@/content/courses";
 import { lessonBody } from "@/content/lessons";
 import { trackById } from "@/content/tracks";
@@ -172,6 +174,7 @@ function CoursePage() {
 
   const lessonsTotal = totalLessons(course);
   const percent = lessonsTotal === 0 ? 0 : Math.round((done.length / lessonsTotal) * 100);
+  const languageTasks = tasksForLanguage(courseId);
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-28 pb-24">
@@ -332,6 +335,48 @@ function CoursePage() {
           </Reveal>
         ))}
       </div>
+      {/* Practice tasks */}
+      <section className="mt-14">
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t.course.practice}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t.course.practiceIntro}</p>
+        {languageTasks.length > 0 ? (
+          <ul className="mt-6 space-y-3">
+            {languageTasks.map((task, taskIndex) => {
+              const difficultyLabel =
+                task.difficulty === "easy"
+                  ? "Легкая"
+                  : task.difficulty === "medium"
+                    ? "Средняя"
+                    : "Сложная";
+              return (
+                <Reveal key={task.id} delay={taskIndex * 0.04}>
+                  <li>
+                    <Link
+                      to="/practice/$taskId"
+                      params={{ taskId: task.id }}
+                      className="group flex flex-wrap items-center gap-3 rounded-2xl border bg-glass p-4 transition-all hover:border-brand/40"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">{task.title}</span>
+                        <span className="text-xs text-muted-foreground">{difficultyLabel}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs text-brand">
+                        <Award className="size-3" /> +{task.xp} XP
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-sm text-brand">
+                        {t.course.solve}
+                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </li>
+                </Reveal>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">{t.course.practiceEmpty}</p>
+        )}
+      </section>
     </main>
   );
 }

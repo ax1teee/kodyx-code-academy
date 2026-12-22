@@ -222,6 +222,10 @@ export const en: Dictionary = {
     tasksShort: "tasks",
     continue: "Continue learning",
     start: "Start learning",
+    practice: "Practice",
+    practiceIntro: "Tasks for this language — solve them after the lectures.",
+    practiceEmpty: "Tasks for this language are coming soon.",
+    solve: "Solve",
   },
   footer: {
     tagline: "Coding from scratch — simple and beautiful.",
